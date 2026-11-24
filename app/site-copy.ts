@@ -1,4 +1,5 @@
 export const textGroups = {
+  "Albums": ["Albums", "Collections", "All albums", "View albums", "New album", "Untitled album", "Album title", "Album description", "Selected photographs", "Find photographs", "Cover", "Remove", "Delete album", "Save albums", "Albums saved", "Reload saved albums", "Loading albums...", "Album not found.", "No albums yet."],
   "Brand and navigation": [
     "Lensroom",
     "Lensroom home",

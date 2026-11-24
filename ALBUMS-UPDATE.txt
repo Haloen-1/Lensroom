@@ -1,0 +1,41 @@
+LENSROOM ALBUMS UPDATE
+
+This is a partial update for the existing Lensroom website.
+Copy each included file into the matching location in your GitHub Desktop
+repository. Create the new albums folders where necessary. Replace matching
+files, but do not delete or replace your entire app folder.
+
+Files:
+  app/albums-data.ts (new)
+  app/albums/page.tsx (new)
+  app/api/albums/route.ts (new)
+  app/components/album-editor.tsx (new)
+  app/components/site-header.tsx
+  app/globals.css
+  app/site-copy.ts
+  app/studio/page.tsx
+  next.config.ts (repository root, beside package.json)
+  tsconfig.json (repository root; excludes misplaced duplicate app copies)
+
+GitHub Desktop should show 10 added or modified source files, no deletions.
+Commit with a summary such as "Add curated albums", then Push origin.
+Your connected Vercel project should deploy the pushed commit.
+
+In Studio, open Albums, click New album, enter a title and description,
+and select existing photographs. Use the up/down controls to set photo order
+and a Cover radio button to choose the album cover. Click Save albums.
+Edits are not automatically published. An empty album is also publicly visible
+once saved. Albums and their descriptions are public; there is no private mode.
+
+Each photo can belong to several albums. Removing a photo from an album or
+deleting an album does not delete the original photo. Deleting a photograph
+from the main Studio library does remove it from public album views.
+
+Album data uses a separate albums_v1 row in your existing studio_settings
+Supabase table. No SQL migration, new environment variables, or photo uploads
+are required. Existing Topics and Techniques are unchanged.
+
+Album navigation and editor text can be customized in Text admin > Albums.
+The image configuration uses the same existing Supabase photos bucket.
+
+No changes have been pushed or deployed by this update package.

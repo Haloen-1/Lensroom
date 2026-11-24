@@ -47,7 +47,7 @@ export function StudioLink({ active = false }: { active?: boolean }) {
   );
 }
 
-export default function SiteHeader({ active }: { active: "gallery" | "studio" | "admin" }) {
+export default function SiteHeader({ active }: { active: "gallery" | "studio" | "admin" | "albums" }) {
   const { t } = useSiteCopy();
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "paper");
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
@@ -57,6 +57,7 @@ export default function SiteHeader({ active }: { active: "gallery" | "studio" | 
       <Link className="brand" href="/" aria-label={t("Lensroom home")}>{t("Lensroom")}</Link>
       <nav className="site-nav" aria-label={t("Main navigation")}>
         <Link href="/" aria-current={active === "gallery" ? "page" : undefined}>{t("Gallery")}</Link>
+        <Link href="/albums" aria-current={active === "albums" ? "page" : undefined}>{t("Albums")}</Link>
         <StudioLink active={active === "studio"} />
       </nav>
       <div className="theme-switcher" role="group" aria-label={t("Color scheme")}>

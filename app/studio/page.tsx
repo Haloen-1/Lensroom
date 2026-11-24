@@ -5,6 +5,7 @@ import SiteHeader from "../components/site-header";
 import Link from "next/link";
 import { useSiteCopy } from "../components/site-copy-provider";
 import PhotoEditor from "../components/photo-editor";
+import AlbumEditor from "../components/album-editor";
 import { commaValues, photoTopics } from "../photo-metadata";
 
 type Photo = {
@@ -335,6 +336,7 @@ export default function Studio() {
         <nav className="section-nav" aria-label={t("Studio sections")}>
           <a href="#upload">{t("Upload")}</a>
           <a href="#photographs">{t("Photographs")}</a>
+          <a href="#albums">{t("Albums")}</a>
           <a href="#topics">{t("Topics")}</a>
           <a href="#access">{t("Access")}</a>
           <Link href="/admin">{t("Text admin")}</Link>
@@ -388,6 +390,8 @@ export default function Studio() {
           ))}
         </div>
       </section>
+
+      <AlbumEditor photos={photos} photosLoading={photosLoading} photosError={photosError} />
 
       <section id="topics" className="studio-panel studio-panel-compact">
         <div className="section-heading"><h2>{t("Topics")}</h2><span className="count-badge">{topics.length}</span></div>
