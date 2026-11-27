@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+.photo-save-bar { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+.photo-save-bar strong { font-size: 14px; }
+.photo-save-bar p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.photo-save-bar > div { flex: 1 1 180px; }
+.photo-save-bar button { flex-shrink: 0; }
+.studio-shell:has(.photo-save-bar) .album-save-bar { position: static; }
+
 .album-save-bar { position: sticky; top: 0; z-index: 40; background: var(--paper); padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
 .album-save-bar .form-status { margin: 6px 0 0; min-height: 20px; }
 .album-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }

@@ -5,6 +5,7 @@ import PhotoImage from "./photo-image";
 import CommaPicker from "./comma-picker";
 import { useSiteCopy } from "./site-copy-provider";
 import { commaValues, photoTopics } from "../photo-metadata";
+import { usePhotoSaves } from "./photo-save-provider";
 
 export type EditablePhoto = {
   id: number;
@@ -36,6 +37,16 @@ export default function PhotoEditor({ photo, onSaved, onDelete, techniqueOptions
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const batch = usePhotoSaves();
+  const register = batch?.register;
+  const unregister = batch?.unregister;
+  const saveLatest = useRef<() => Promise<boolean>>(async () => true);
+  useEffect(() => { saveLatest.current = () => save(); });
+  useEffect(() => {
+    register?.(photo.id, { dirty, saving, save: () => saveLatest.current() });
+  }, [register, photo.id, dirty, saving]);
+  useEffect(() => () => { unregister?.(photo.id); }, [unregister, photo.id]);
+  const locked = saving || Boolean(batch?.busy);
 
   // Refresh clean editors after topic changes without discarding unsaved work.
   if (photo !== source) {
@@ -59,9 +70,10 @@ export default function PhotoEditor({ photo, onSaved, onDelete, techniqueOptions
     setFailed(false);
   }
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!dirty || savingRef.current) return;
+  async function save(event?: FormEvent): Promise<boolean> {
+    event?.preventDefault();
+    if (!dirty) return true;
+    if (savingRef.current) return false;
     const payload = {
       ...draft,
       title: draft.title.trim() || "Untitled",
@@ -77,6 +89,7 @@ export default function PhotoEditor({ photo, onSaved, onDelete, techniqueOptions
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(30000),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.ok !== true) throw new Error(result.error || "Could not save changes. Please try again.");
@@ -84,9 +97,11 @@ export default function PhotoEditor({ photo, onSaved, onDelete, techniqueOptions
       setSaved(payload);
       setMessage("Saved");
       onSaved({ ...photo, ...payload });
+      return true;
     } catch (error) {
       setFailed(true);
       setMessage(error instanceof Error ? error.message : "Could not save changes. Please try again.");
+      return false;
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -98,19 +113,19 @@ export default function PhotoEditor({ photo, onSaved, onDelete, techniqueOptions
       <PhotoImage src={photo.imageUrl} alt={photo.title} thumbnail />
       <form className="photo-fields" onSubmit={save}>
         <label className="field"><span>{t("Title")}</span>
-          <input value={draft.title} disabled={saving} onChange={(event) => edit("title", event.target.value)} aria-label={t("Photo title")} />
+          <input value={draft.title} disabled={locked} onChange={(event) => edit("title", event.target.value)} aria-label={t("Photo title")} />
         </label>
         <CommaPicker label={t("Topics (comma-separated)")} ariaLabel={t("Photo topics")} value={draft.category}
-          disabled={saving} onChange={(value) => edit("category", value)} options={techniqueOptions} placeholder={t("Color, Rule of Thirds")} />
+          disabled={locked} onChange={(value) => edit("category", value)} options={techniqueOptions} placeholder={t("Color, Rule of Thirds")} />
         <CommaPicker wide label={t("Labels (comma-separated)")} ariaLabel={t("Photo labels")} value={draft.labels}
-          disabled={saving} onChange={(value) => edit("labels", value)} options={topicOptions} />
+          disabled={locked} onChange={(value) => edit("labels", value)} options={topicOptions} />
         <label className="field field-wide"><span>{t("Notes")}</span>
-          <textarea value={draft.notes} disabled={saving} onChange={(event) => edit("notes", event.target.value)} aria-label={t("Photo notes")} />
+          <textarea value={draft.notes} disabled={locked} onChange={(event) => edit("notes", event.target.value)} aria-label={t("Photo notes")} />
         </label>
         <div className="form-actions field-wide">
           <p className="form-status" role={failed ? "alert" : "status"}>{t(message || (dirty ? "Unsaved changes" : ""))}</p>
-          <button type="button" className="danger-button" disabled={saving} onClick={() => onDelete(photo)}>{t("Delete photo")}</button>
-          <button type="submit" disabled={saving || !dirty}>{saving ? t("Saving...") : t("Save changes")}</button>
+          <button type="button" className="danger-button" disabled={locked} onClick={() => onDelete(photo)}>{t("Delete photo")}</button>
+          {!batch && <button type="submit" disabled={saving || !dirty}>{saving ? t("Saving...") : t("Save changes")}</button>}
         </div>
       </form>
     </article>

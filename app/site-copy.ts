@@ -1,4 +1,5 @@
 export const textGroups = {
+  "Photo saving": ["Photo changes", "Save all photo changes", "All photo changes saved", "photos with unsaved changes"],
   "Album organization": ["Details", "Photos", "Album sections", "Photo order and cover"],
   "Album sub-series": ["Sub-series", "New sub-series", "Add sub-series", "Sub-series name", "Delete sub-series", "Move sub-series earlier", "Move sub-series later", "All photographs", "Use a unique sub-series name."],
   "Album uploads": ["Upload to this album", "Choose photographs", "Also show in main Gallery", "Upload and save to album", "Photos uploaded and saved to album", "Queued", "Failed"],

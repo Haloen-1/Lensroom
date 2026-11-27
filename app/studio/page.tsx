@@ -5,6 +5,7 @@ import SiteHeader from "../components/site-header";
 import Link from "next/link";
 import { useSiteCopy } from "../components/site-copy-provider";
 import PhotoEditor from "../components/photo-editor";
+import { PhotoSaveProvider, PhotoSaveBar } from "../components/photo-save-provider";
 import AlbumEditor from "../components/album-editor";
 import CommaPicker from "../components/comma-picker";
 import { commaValues, photoTopics, topicNames } from "../photo-metadata";
@@ -337,7 +338,7 @@ export default function Studio() {
   }
 
   return (
-    <main className="studio-shell">
+    <PhotoSaveProvider><main className="studio-shell">
       <SiteHeader active="studio" />
       <div className="studio-heading">
         <div><p className="eyebrow">{t("Your collection")}</p><h1>{t("Studio")}</h1></div>
@@ -352,6 +353,7 @@ export default function Studio() {
         </nav>
       </div>
 
+      <PhotoSaveBar />
       <section id="upload" className="studio-panel">
         <h2>{t("New photograph")}</h2>
         <form className="upload-form" onSubmit={upload}>
@@ -441,6 +443,6 @@ export default function Studio() {
         </form>
       </section>
       <footer className="site-footer"><span>{t("Lensroom")}</span><Link href="/">{t("Back to gallery")}</Link></footer>
-    </main>
+    </main></PhotoSaveProvider>
   );
 }
