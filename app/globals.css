@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+.album-save-bar { position: sticky; top: 0; z-index: 40; background: var(--paper); padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
+.album-save-bar .form-status { margin: 6px 0 0; min-height: 20px; }
+.album-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.album-tabs button { flex: 1; min-width: 0; padding: 10px 8px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); }
+.album-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.album-tabs small { margin-left: 6px; }
+.album-tab-panel { display: grid; gap: 18px; min-width: 0; }
+.album-tab-panel[hidden] { display: none; }
+.album-tab-panel .album-upload, .album-tab-panel .album-series-editor { padding: 0; border: 0; }
+.album-order-details { border-block: 1px solid var(--line); }
+.album-order-details summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; }
+.album-order-details summary span { float: right; font-weight: 400; }
+.album-order-details .album-sequence { max-height: 300px; overflow-y: auto; }
+.album-tab-panel .album-photo-picker { max-height: 420px; }
+@media (max-width: 620px) {
+  .album-tabs button { font-size: 13px; padding-inline: 5px; }
+  .album-tabs small { display: none; }
+  .album-save-bar .album-actions { gap: 6px; }
+  .album-save-bar button { padding-inline: 10px; font-size: 13px; }
+}
+
 .album-series-editor { display: grid; gap: 16px; padding-block: 24px; border-top: 1px solid var(--line); }
 .album-series-editor h3 { margin: 0; }
 .album-series-create { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }

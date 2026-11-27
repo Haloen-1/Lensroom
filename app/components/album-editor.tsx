@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Album, AlbumPhoto, albumPhotos, validAlbums } from "../albums-data";
 import AlbumSeriesEditor from "./album-series-editor";
@@ -12,6 +12,9 @@ import type { EditablePhoto } from "./photo-editor";
 
 export default function AlbumEditor({ photos, photosLoading, photosError, onPhotoUploaded }: { photos: AlbumPhoto[]; photosLoading: boolean; photosError: string; onPhotoUploaded: (photo: EditablePhoto) => void }) {
   const { t } = useSiteCopy();
+  const panelId = useId();
+  const tabs = ["Details", "Upload", "Photos", "Sub-series"] as const;
+  const [tab, setTab] = useState<typeof tabs[number]>("Details");
   const [albums, setAlbums] = useState<Album[]>([]);
   const [saved, setSaved] = useState("[]");
   const [version, setVersion] = useState<string | null>(null);
@@ -34,6 +37,7 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setAlbums(data.albums); setSaved(JSON.stringify(data.albums)); setVersion(data.version);
+      setActive((current) => data.albums.some((item: Album) => item.id === current) ? current : data.albums[0]?.id || "");
       setReady(true); setStatus("");
     } catch { setStatus("Could not load albums. Please retry."); }
     finally { setLoading(false); }
@@ -113,22 +117,40 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
   }
   return <section id="albums" className="studio-panel" data-dirty={dirty} data-uploading={uploading}>
     <div className="section-heading"><h2>{t("Albums")}</h2><Link href="/albums">{t("View albums")}</Link></div>
+    <div className="album-save-bar">
     <div className="album-actions">
       <button disabled={!ready || loading || saving} onClick={() => {
         const item: Album = { id: crypto.randomUUID(), title: "Untitled album", description: "", photoIds: [], coverId: null };
-        setAlbums([...albums, item]); setActive(item.id); setSearch(""); setStatus(""); setQueue([]);
+        setAlbums([...albums, item]); setActive(item.id); setSearch(""); setStatus(""); setQueue([]); setTab("Details");
       }}>{t("New album")}</button>
       <button className="secondary-button" disabled={loading || saving} onClick={() => { if (!dirty || window.confirm("Discard unsaved album changes and reload?")) void load(); }}>{t("Reload saved albums")}</button>
       <button disabled={!ready || loading || saving || !dirty || albums.some((item) => !item.title.trim())} onClick={save}>{saving ? t("Saving...") : t("Save albums")}</button>
     </div>
     <p className="form-status" role="status">{loading ? t("Loading albums...") : status || (dirty ? t("Unsaved changes") : "")}</p>
+    </div>
     <fieldset className="album-workspace" disabled={saving || loading || !ready}>
       <div className="album-index" aria-label={t("Albums")}>
         {albums.map((item) => <button key={item.id} className="album-index-item" aria-pressed={item.id === active} onClick={() => { if (item.id !== active && (!queue.some((entry) => entry.state !== "saved") || window.confirm("Switch albums and clear the pending upload queue?"))) { setActive(item.id); setSearch(""); setQueue([]); } }}><span>{item.title || t("Untitled album")}</span><small>{albumPhotos(item, photos).length}</small></button>)}
       </div>
       {album && <div className="album-edit-fields">
+        <div className="album-tabs" role="tablist" aria-label={t("Album sections")}>
+          {tabs.map((item, index) => <button type="button" role="tab" key={item} id={`${panelId}-tab-${index}`}
+            aria-controls={`${panelId}-panel-${index}`} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1}
+            onClick={() => setTab(item)} onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+              setTab(tabs[next]); document.getElementById(`${panelId}-tab-${next}`)?.focus();
+            }}>{t(item)}{item === "Sub-series" && !!album.series?.length && <small>{album.series.length}</small>}</button>)}
+        </div>
+        <div className="album-tab-panel" role="tabpanel" id={`${panelId}-panel-0`} aria-labelledby={`${panelId}-tab-0`} hidden={tab !== "Details"}>
         <label className="field"><span>{t("Album title")}</span><input maxLength={160} value={album.title} onChange={(event) => update({ title: event.target.value })} /></label>
         <label className="field"><span>{t("Album description")}</span><textarea maxLength={4000} value={album.description} onChange={(event) => update({ description: event.target.value })} /></label>
+        <button className="ghost-button album-delete" onClick={() => {
+          if (window.confirm(`Delete album "${album.title}"? Its photographs will be kept. Save albums to publish this change.`)) { setAlbums(albums.filter((item) => item.id !== active)); setActive(""); }
+        }}>{t("Delete album")}</button>
+        </div>
+        <div className="album-tab-panel" role="tabpanel" id={`${panelId}-panel-1`} aria-labelledby={`${panelId}-tab-1`} hidden={tab !== "Upload"}>
         <div className="album-upload">
           <h3>{t("Upload to this album")}</h3>
           <label className="field"><span>{t("Choose photographs")}</span><input type="file" accept="image/*" multiple onChange={(event) => {
@@ -140,7 +162,10 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
           {queue.length > 0 && <ul className="album-upload-queue" aria-live="polite">{queue.map((item) => <li key={item.id}><span>{item.file.name}</span><span>{item.state === "saved" ? t("Saved") : item.state === "uploading" ? t("Uploading...") : item.error || t(item.state === "failed" ? "Failed" : "Queued")}</span></li>)}</ul>}
           <button type="button" disabled={!queue.some((item) => item.state !== "saved") || !album.title.trim()} onClick={uploadBatch}>{uploading ? t("Uploading...") : t("Upload and save to album")}</button>
         </div>
-        <h3>{t("Selected photographs")}</h3>
+        </div>
+        <div className="album-tab-panel" role="tabpanel" id={`${panelId}-panel-2`} aria-labelledby={`${panelId}-tab-2`} hidden={tab !== "Photos"}>
+        <details className="album-order-details">
+        <summary>{t("Photo order and cover")}<span>{album.photoIds.length}</span></summary>
         <ol className="album-sequence">
           {album.photoIds.map((id, index) => {
             const photo = photos.find((item) => item.id === id);
@@ -152,6 +177,7 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
             </div></li>;
           })}
         </ol>
+        </details>
         <label className="field"><span>{t("Find photographs")}</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
         {photosLoading ? <p role="status">{t("Loading photographs")}</p> : photosError ? <p role="alert">{photosError}</p> : <div className="album-photo-picker">
           {photos.filter((photo) => photo.title.toLowerCase().includes(search.toLowerCase())).map((photo) => <div className="album-photo-option" key={photo.id} data-selected={album.photoIds.includes(photo.id)}>
@@ -167,10 +193,10 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
           </div>)}
           {!photos.length && <p>{t("No photographs yet.")}</p>}
         </div>}
+        </div>
+        <div className="album-tab-panel" role="tabpanel" id={`${panelId}-panel-3`} aria-labelledby={`${panelId}-tab-3`} hidden={tab !== "Sub-series"}>
         <AlbumSeriesEditor key={album.id} album={album} photos={photos} onChange={(series) => update({ series })} />
-        <button className="ghost-button album-delete" onClick={() => {
-          if (window.confirm(`Delete album "${album.title}"? Its photographs will be kept. Save albums to publish this change.`)) { setAlbums(albums.filter((item) => item.id !== active)); setActive(""); }
-        }}>{t("Delete album")}</button>
+        </div>
       </div>}
     </fieldset>
   </section>;
