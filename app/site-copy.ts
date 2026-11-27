@@ -1,4 +1,5 @@
 export const textGroups = {
+  "Album sub-series": ["Sub-series", "New sub-series", "Add sub-series", "Sub-series name", "Delete sub-series", "Move sub-series earlier", "Move sub-series later", "All photographs", "Use a unique sub-series name."],
   "Album uploads": ["Upload to this album", "Choose photographs", "Also show in main Gallery", "Upload and save to album", "Photos uploaded and saved to album", "Queued", "Failed"],
   "Albums": ["Albums", "Collections", "All albums", "View albums", "New album", "Untitled album", "Album title", "Album description", "Selected photographs", "Find photographs", "Cover", "Remove", "Delete album", "Save albums", "Albums saved", "Reload saved albums", "Loading albums...", "Album not found.", "No albums yet."],
   "Brand and navigation": [

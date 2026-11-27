@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Album, AlbumPhoto, albumPhotos } from "../albums-data";
+import { Album, AlbumPhoto, albumPhotos, validAlbums } from "../albums-data";
+import AlbumSeriesEditor from "./album-series-editor";
 import PhotoImage from "./photo-image";
 import { Icon } from "./icons";
 import { useSiteCopy } from "./site-copy-provider";
@@ -53,7 +54,8 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
   function toggle(id: number) {
     if (!album) return;
     const ids = album.photoIds.includes(id) ? album.photoIds.filter((value) => value !== id) : [...album.photoIds, id];
-    update({ photoIds: ids, coverId: album.coverId !== null && ids.includes(album.coverId) ? album.coverId : ids[0] ?? null });
+    update({ photoIds: ids, coverId: album.coverId !== null && ids.includes(album.coverId) ? album.coverId : ids[0] ?? null,
+      series: album.series?.map((series) => ({ ...series, photoIds: series.photoIds.filter((photoId) => ids.includes(photoId)) })) });
   }
   function move(id: number, direction: number) {
     if (!album) return;
@@ -63,6 +65,7 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
   }
   async function save() {
     if (busy.current) return;
+    if (!validAlbums(albums)) { setStatus("Each album and sub-series needs a unique, non-empty name within its album."); return; }
     busy.current = true; setSaving(true); setStatus("");
     try {
       const response = await fetch("/api/albums", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ albums, version }), signal: AbortSignal.timeout(30000) });
@@ -74,6 +77,7 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
   }
   async function uploadBatch() {
     if (!album || busy.current || !album.title.trim()) return;
+    if (!validAlbums(albums)) { setStatus("Each album and sub-series needs a unique, non-empty name within its album."); return; }
     busy.current = true; setUploading(true); setSaving(true); setStatus("");
     let nextAlbums = albums;
     let nextVersion = version;
@@ -163,6 +167,7 @@ export default function AlbumEditor({ photos, photosLoading, photosError, onPhot
           </div>)}
           {!photos.length && <p>{t("No photographs yet.")}</p>}
         </div>}
+        <AlbumSeriesEditor key={album.id} album={album} photos={photos} onChange={(series) => update({ series })} />
         <button className="ghost-button album-delete" onClick={() => {
           if (window.confirm(`Delete album "${album.title}"? Its photographs will be kept. Save albums to publish this change.`)) { setAlbums(albums.filter((item) => item.id !== active)); setActive(""); }
         }}>{t("Delete album")}</button>

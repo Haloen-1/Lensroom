@@ -10,6 +10,16 @@ const result = await build({ entryPoints: ['app/api/albums/route.ts'], bundle: t
 } }] });
 const api = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'));
 const album = { id: 'one', title: 'Taiwan', description: 'An island study', photoIds: [2, 1], coverId: 2 };
+test('sub-series preserve old albums and validate unique names and parent membership', () => {
+  assert.ok(validAlbums([album]));
+  const series = [{ id: 'green', title: 'Green', photoIds: [1] }, { id: 'blue', title: 'Blue', photoIds: [1, 2] }];
+  assert.ok(validAlbums([{ ...album, series }]));
+  assert.equal(validAlbums([{ ...album, series: [{ ...series[0], photoIds: [99] }] }]), false);
+  assert.equal(validAlbums([{ ...album, series: [series[0], { ...series[1], title: ' GREEN ' }] }]), false);
+  assert.equal(validAlbums([{ ...album, series: [series[0], { ...series[1], id: 'green' }] }]), false);
+  assert.equal(validAlbums([{ ...album, series: [{ ...series[0], title: '' }] }]), false);
+  assert.equal(validAlbums([{ ...album, series: [{ ...series[0], photoIds: [1, 1] }] }]), false);
+});
 const mock = (request, authorized = true) => { globalThis.albumTest = { request, authorized }; };
 const request = (albums = [album], version = null, origin = 'https://example.test') => new Request('https://example.test/api/albums', { method: 'PUT', headers: { origin }, body: JSON.stringify({ albums, version }) });
 test('validates titles, unique IDs, memberships, and cover membership', () => {

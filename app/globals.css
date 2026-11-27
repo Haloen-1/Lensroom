@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+.album-series-editor { display: grid; gap: 16px; padding-block: 24px; border-top: 1px solid var(--line); }
+.album-series-editor h3 { margin: 0; }
+.album-series-create { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.album-series-create .field { flex: 1 1 160px; }
+.series-navigation { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.series-navigation button { display: inline-flex; gap: 12px; align-items: center; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); }
+.series-navigation button:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.series-navigation button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.series-navigation button span { font-size: 12px; font-weight: 400; }
+.series-heading { font-family: Georgia, serif; font-size: 28px; margin: 24px 0 12px; }
+
 .album-upload { display: grid; gap: 14px; padding-block: 20px; border-block: 1px solid var(--line); }
 .album-upload h3 { margin: 0; }
 .album-upload > button { justify-self: start; }
