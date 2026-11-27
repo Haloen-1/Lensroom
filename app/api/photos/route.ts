@@ -43,6 +43,7 @@ function serialize(row: PhotoRow) {
     notes: row.notes,
     imageUrl: publicStorageUrl(row.storage_path),
     createdAt: row.created_at,
+    albumOnly: row.storage_path.startsWith("album-only--"),
   };
 }
 
@@ -110,6 +111,12 @@ export async function POST(request: Request) {
       if (!storagePath || !filename || !contentType.startsWith("image/")) {
         return Response.json({ error: "The uploaded photo details were incomplete." }, { status: 400 });
       }
+
+      // A retry after a lost response must reuse the existing photo record.
+      const existing = await supabaseRequest(`/rest/v1/photos?select=*&storage_path=eq.${encodeURIComponent(storagePath)}&limit=1`, { cache: "no-store" });
+      if (!existing.ok) throw new Error("Could not check uploaded photo.");
+      const [previous] = await existing.json() as PhotoRow[];
+      if (previous) return Response.json({ photo: serialize(previous) });
 
       const insert = await insertPhotoMetadata({
         storagePath,

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useSiteCopy } from "../components/site-copy-provider";
 import PhotoEditor from "../components/photo-editor";
 import AlbumEditor from "../components/album-editor";
-import { commaValues, photoTopics } from "../photo-metadata";
+import CommaPicker from "../components/comma-picker";
+import { commaValues, photoTopics, topicNames } from "../photo-metadata";
 
 type Photo = {
   id: number;
@@ -64,6 +65,10 @@ export default function Studio() {
   const [topicStatus, setTopicStatus] = useState("");
   const [selectedFileName, setSelectedFileName] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadTechniques, setUploadTechniques] = useState("");
+  const [uploadTopics, setUploadTopics] = useState("");
+  const techniqueOptions = topicNames([...topics.map((topic) => topic.name), ...photos.map((photo) => photo.category)]);
+  const topicOptions = topicNames(photos.map((photo) => photo.labels));
 
   const loadPhotos = () => {
     const requestId = ++photoRequest.current;
@@ -104,6 +109,7 @@ export default function Studio() {
   }, []);
 
   async function signOut() {
+    if (document.querySelector('[data-uploading="true"]')) { setPhotosError("Please wait for album uploads to finish before signing out."); return; }
     if (document.querySelector('[data-dirty="true"]') && !window.confirm("Sign out without saving your photo edits?")) return;
     const response = await fetch("/api/studio-passphrase", { method: "DELETE" }).catch(() => null);
     if (!response?.ok) { setPhotosError("Could not sign out. Please retry."); return; }
@@ -225,6 +231,8 @@ export default function Studio() {
       if (!response.ok) return;
 
       form.reset();
+      setUploadTechniques("");
+      setUploadTopics("");
       setSelectedFileName("");
       loadPhotos();
       loadTopics();
@@ -363,8 +371,10 @@ export default function Studio() {
             />
           </div>
           <label className="field"><span>{t("Title")}</span><input name="title" placeholder={t("Untitled")} /></label>
-          <label className="field"><span>{t("Topics (comma-separated)")}</span><input name="category" placeholder={t("Color, Rule of Thirds")} /></label>
-          <label className="field field-wide"><span>{t("Labels (comma-separated)")}</span><input name="labels" placeholder={t("Travel, architecture, evening")} /></label>
+          <CommaPicker label={t("Topics (comma-separated)")} name="category" value={uploadTechniques} onChange={setUploadTechniques}
+            options={techniqueOptions} disabled={isUploading} placeholder={t("Color, Rule of Thirds")} />
+          <CommaPicker wide label={t("Labels (comma-separated)")} name="labels" value={uploadTopics} onChange={setUploadTopics}
+            options={topicOptions} disabled={isUploading} placeholder={t("Travel, architecture, evening")} />
           <label className="field field-wide"><span>{t("Notes")}</span><textarea name="notes" /></label>
           <div className="form-actions field-wide">
             <p className="form-status" aria-live="polite">{t(status)}</p>
@@ -385,13 +395,15 @@ export default function Studio() {
         <div className="studio-list">
           {!photosLoading && !photosError && !photos.length && <p className="section-empty">{t("No photographs yet.")}</p>}
           {photos.map((photo) => (
-            <PhotoEditor key={photo.id} photo={photo} onDelete={deletePhoto}
+            <PhotoEditor key={photo.id} photo={photo} onDelete={deletePhoto} techniqueOptions={techniqueOptions} topicOptions={topicOptions}
               onSaved={(savedPhoto) => setPhotos((current) => current.map((item) => item.id === savedPhoto.id ? savedPhoto : item))} />
           ))}
         </div>
       </section>
 
-      <AlbumEditor photos={photos} photosLoading={photosLoading} photosError={photosError} />
+      <AlbumEditor photos={photos} photosLoading={photosLoading} photosError={photosError} onPhotoUploaded={(photo) => {
+        setPhotos((current) => current.some((item) => item.id === photo.id) ? current : [photo, ...current]);
+      }} />
 
       <section id="topics" className="studio-panel studio-panel-compact">
         <div className="section-heading"><h2>{t("Topics")}</h2><span className="count-badge">{topics.length}</span></div>

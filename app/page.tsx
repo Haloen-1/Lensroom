@@ -13,6 +13,7 @@ type Photo = {
   category: string;
   labels: string;
   imageUrl: string;
+  albumOnly?: boolean;
 };
 
 type Topic = { id: number; name: string; sortOrder: number };
@@ -40,7 +41,7 @@ export default function Home() {
     ])
       .then(([photoData, topicData]: [{ photos: Photo[] }, { topics: Topic[] }]) => {
         if (cancelled) return;
-        setPhotos(photoData.photos ?? []);
+        setPhotos((photoData.photos ?? []).filter((photo) => !photo.albumOnly));
         setTopics(topicData.topics ?? []);
       })
       .catch(() => { if (!cancelled) setFailed(true); })

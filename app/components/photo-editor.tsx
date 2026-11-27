@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import PhotoImage from "./photo-image";
+import CommaPicker from "./comma-picker";
 import { useSiteCopy } from "./site-copy-provider";
 import { commaValues, photoTopics } from "../photo-metadata";
 
@@ -19,10 +20,12 @@ function fields(photo: EditablePhoto) {
   return { title: photo.title, category: photo.category, labels: photo.labels, notes: photo.notes };
 }
 
-export default function PhotoEditor({ photo, onSaved, onDelete }: {
+export default function PhotoEditor({ photo, onSaved, onDelete, techniqueOptions = [], topicOptions = [] }: {
   photo: EditablePhoto;
   onSaved: (photo: EditablePhoto) => void;
   onDelete: (photo: EditablePhoto) => void;
+  techniqueOptions?: string[];
+  topicOptions?: string[];
 }) {
   const { t } = useSiteCopy();
   const [source, setSource] = useState(photo);
@@ -97,12 +100,10 @@ export default function PhotoEditor({ photo, onSaved, onDelete }: {
         <label className="field"><span>{t("Title")}</span>
           <input value={draft.title} disabled={saving} onChange={(event) => edit("title", event.target.value)} aria-label={t("Photo title")} />
         </label>
-        <label className="field"><span>{t("Topics (comma-separated)")}</span>
-          <input value={draft.category} disabled={saving} onChange={(event) => edit("category", event.target.value)} aria-label={t("Photo topics")} placeholder={t("Color, Rule of Thirds")} />
-        </label>
-        <label className="field field-wide"><span>{t("Labels (comma-separated)")}</span>
-          <input value={draft.labels} disabled={saving} onChange={(event) => edit("labels", event.target.value)} aria-label={t("Photo labels")} />
-        </label>
+        <CommaPicker label={t("Topics (comma-separated)")} ariaLabel={t("Photo topics")} value={draft.category}
+          disabled={saving} onChange={(value) => edit("category", value)} options={techniqueOptions} placeholder={t("Color, Rule of Thirds")} />
+        <CommaPicker wide label={t("Labels (comma-separated)")} ariaLabel={t("Photo labels")} value={draft.labels}
+          disabled={saving} onChange={(value) => edit("labels", value)} options={topicOptions} />
         <label className="field field-wide"><span>{t("Notes")}</span>
           <textarea value={draft.notes} disabled={saving} onChange={(event) => edit("notes", event.target.value)} aria-label={t("Photo notes")} />
         </label>

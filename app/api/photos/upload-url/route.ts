@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as {
     filename?: unknown;
     contentType?: unknown;
+    albumOnly?: unknown;
   };
   const filename = String(body.filename || "").trim();
   const contentType = String(body.contentType || "").trim();
@@ -27,7 +28,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Choose an image file first." }, { status: 400 });
   }
 
-  const storagePath = `${crypto.randomUUID()}-${cleanFilename(filename)}`;
+  // A reserved namespace preserves gallery visibility without a database migration.
+  // Album-only is an organizational choice, not private storage.
+  const storagePath = `${body.albumOnly === true ? "album-only--" : ""}${crypto.randomUUID()}-${cleanFilename(filename)}`;
   const response = await createSignedUploadUrl(storagePath);
   const result = await response.json().catch(() => ({}));
 
