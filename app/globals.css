@@ -54,16 +54,17 @@
 .comma-option.is-highlighted { background: color-mix(in srgb, var(--accent) 13%, var(--panel)); }
 .comma-check { width: 18px; height: 18px; flex-shrink: 0; }
 
-.album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 28px; padding-bottom: 56px; }
-.album-card { min-width: 0; }
-.album-cover { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
-.album-cover .photo-image, .album-cover img { width: 100%; height: 100%; object-fit: cover; }
-.album-cover img { transition: transform 450ms ease; }
-.album-card:hover .album-cover img { transform: scale(1.025); }
-.album-card h2 { margin: 18px 0 4px; font-family: Georgia, serif; font-size: 28px; line-height: 1.2; }
+.album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 48px; padding-bottom: 56px; }
+.album-card { min-width: 0; border-bottom: 1px solid var(--line); padding-bottom: 28px; }
+.album-cover { background: transparent; }
+.album-cover .photo-image { min-height: 0; background: transparent; }
+.album-cover .photo-image img { width: 100%; height: auto; max-height: 620px; object-fit: contain; }
+.album-cover .photo-image[data-loaded="true"] img { aspect-ratio: auto; }
+.album-card h2 { margin: 24px 0 12px; font-family: Georgia, serif; font-size: 38px; font-weight: 400; line-height: 1.15; }
+.album-card .gallery-count { font-size: 14px; }
 .album-card a:hover { color: var(--accent); }
 .album-placeholder { display: grid; place-items: center; height: 100%; color: var(--muted); }
-.album-summary { color: var(--muted); margin-top: 10px; white-space: pre-line; }
+.album-summary { color: var(--muted); margin-top: 18px; max-width: 54ch; white-space: pre-line; font-size: 16px; line-height: 1.7; }
 .album-description { max-width: 650px; font-size: 18px; white-space: pre-line; }
 .album-caption { padding: 10px 0; font-size: 14px; }
 .album-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -116,12 +117,12 @@
 }
 
 :root[data-theme="sage"] {
-  --paper: #acd0b4;
-  --ink: #183c29;
-  --muted: #315641;
-  --line: #6f987a;
-  --panel: #c9e2ce;
-  --accent: #245b39;
+  --paper: #dce3d9;
+  --ink: #28372b;
+  --muted: #53604f;
+  --line: #aab7a5;
+  --panel: #edf0e9;
+  --accent: #405c43;
   --danger: #8a3535;
   color-scheme: light;
 }
@@ -138,12 +139,12 @@
 }
 
 :root[data-theme="silver"] {
-  --paper: #a7cbea;
-  --ink: #173851;
-  --muted: #31536f;
-  --line: #6c96b9;
-  --panel: #c8def1;
-  --accent: #24577f;
+  --paper: #e9e1d4;
+  --ink: #37332d;
+  --muted: #665f53;
+  --line: #beb2a0;
+  --panel: #f5f0e7;
+  --accent: #65563f;
 }
 
 * { box-sizing: border-box; }
@@ -287,9 +288,9 @@ textarea { min-height: 104px; resize: vertical; }
 }
 .theme-swatch[aria-pressed="true"] span { outline: 1px solid var(--ink); outline-offset: 4px; }
 .theme-paper span { background: #edf0ed; }
-.theme-sage span { background: #4c9664; }
+.theme-sage span { background: #a7b59e; }
 .theme-ink span { background: #4c5257; }
-.theme-silver span { background: #438ac3; }
+.theme-silver span { background: #cdbb9f; }
 
 .eyebrow {
   margin: 0;

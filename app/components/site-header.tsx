@@ -63,7 +63,7 @@ export default function SiteHeader({ active }: { active: "gallery" | "studio" | 
       <div className="theme-switcher" role="group" aria-label={t("Color scheme")}>
         {themes.map((item) => (
           <button key={item.id} type="button" className={`theme-swatch theme-${item.id}`}
-            aria-label={`${t(item.label)} ${t("Color scheme")}`} title={`${item.label} color scheme`}
+            aria-label={`${t(item.label)} ${t("Color scheme")}`} title={`${t(item.label)} ${t("Color scheme")}`}
             aria-pressed={theme === item.id} onClick={() => chooseTheme(item.id)}>
             <span aria-hidden="true" />
           </button>

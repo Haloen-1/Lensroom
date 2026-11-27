@@ -130,7 +130,7 @@ const renamedText: SiteCopy = {
   "Paper": "Linen",
   "Forest": "Sage",
   "Ink": "Graphite",
-  "Rose": "Mist",
+  "Rose": "Beige",
 };
 Object.assign(defaultCopy, renamedText);
 
@@ -148,5 +148,6 @@ export function mergeCopy(value: unknown): SiteCopy {
   const overrides = validCopy(value) ? { ...value } : {};
   // Upgrade old default wording, while retaining deliberate text customization.
   for (const key of Object.keys(renamedText)) if (overrides[key] === key) delete overrides[key];
+  if (overrides.Rose === "Mist") delete overrides.Rose;
   return { ...defaultCopy, ...overrides };
 }
